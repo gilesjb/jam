@@ -210,6 +210,12 @@ public class Memorizer {
             observer.startMethod(status, method, signature.params(), cached);
             final Object returnValue = observer.endMethod(status, method, signature.params(),
                     InvocationHandler.invokeDefault(proxy, method, args));
+            // record the state of mutable params that were not returned by a memoized method
+            for (Object param : signature.params()) {
+                if (param instanceof Mutable m) {
+                    states.computeIfAbsent(m, Mutable::currentState);
+                }
+            }
             if (returnType != Void.TYPE) {
                 final Result result = new Result(signature, returnValue, new LinkedHashSet<>(dependencies.peek()));
                 results.put(signature, result);

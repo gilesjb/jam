@@ -158,4 +158,46 @@ public class MemorizerTest {
         assertEquals("jam-2.0", memo.instantiate(Project.class).build().currentState());
         assertEquals(List.of("build", "version", "get", "projectName", "put", "get"), called);
     }
+
+    interface Describer {
+        default String describe(State state) {
+            return state.key() + '=' + state.currentState();
+        }
+    }
+
+    @Test synchronized public void testMutableParams() throws IOException, ClassNotFoundException {
+        states.put("param", "1.0");
+        State state = new State("param"); // not returned by a memoized method
+
+        List<String> called = new LinkedList<>();
+        Memorizer memo = new Memorizer(methodObserver(called));
+
+        called.clear();
+        assertEquals("param=1.0", memo.instantiate(Describer.class).describe(state));
+        assertEquals(List.of("describe"), called);
+
+        called.clear();
+        assertEquals("param=1.0", memo.instantiate(Describer.class).describe(state));
+        assertEquals(List.of(), called);
+
+        ByteArrayOutputStream saved = new ByteArrayOutputStream();
+        memo.save(saved);
+
+        // load cache into a new memorizer
+        memo = new Memorizer(methodObserver(called));
+        memo.load(new ByteArrayInputStream(saved.toByteArray()));
+
+        called.clear();
+        assertEquals("param=1.0", memo.instantiate(Describer.class).describe(state));
+        assertEquals(List.of(), called);
+
+        // modify state and load a new memorizer
+        states.put("param", "2.0");
+        memo = new Memorizer(methodObserver(called));
+        memo.load(new ByteArrayInputStream(saved.toByteArray()));
+
+        called.clear();
+        assertEquals("param=2.0", memo.instantiate(Describer.class).describe(new State("param")));
+        assertEquals(List.of("describe"), called);
+    }
 }
