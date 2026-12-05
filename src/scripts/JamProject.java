@@ -16,7 +16,7 @@
 public interface JamProject extends JavaProject {
 
     default String version() {
-        return "0.9.5";
+        return "0.9.6";
     }
 
     default Fileset mainSources() {
