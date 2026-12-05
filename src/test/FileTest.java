@@ -1,4 +1,6 @@
+import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNotEquals;
 
 import java.io.ByteArrayOutputStream;
 import java.io.IOException;
@@ -32,5 +34,18 @@ class FileTest {
                 out.writeObject(file);
             }
         }
+    }
+
+    @Test
+    public void testEquals() {
+        assertEquals(new File(file.getPath()), file);
+        assertNotEquals(new File("other.txt"), file);
+        assertNotEquals(file, new java.io.File(file.getPath()));
+        assertNotEquals(file, file.getPath());
+        assertFalse(file.equals(null));
+        assertNotEquals(file, Fileset.of(file));
+        assertEquals(Fileset.of(file), Fileset.of(new File(file.getPath())));
+        assertFalse(Fileset.of(file).equals(null));
+        assertNotEquals(Fileset.of(file), file);
     }
 }

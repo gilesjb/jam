@@ -180,7 +180,7 @@ public final class Fileset implements Mutable, Iterable<File> {
     }
 
     @Override public boolean equals(Object obj) {
-        return !(obj instanceof Fileset other) || Objects.equals(files, other.files)
+        return obj instanceof Fileset other && Objects.equals(files, other.files)
                 && Objects.equals(root, other.root)
                 && Objects.equals(pattern, other.pattern);
     }

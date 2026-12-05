@@ -73,7 +73,7 @@ public final class File extends java.io.File implements Mutable {
     }
 
     @Override public boolean equals(Object other) {
-        return !(other instanceof File file) || super.equals(other);
+        return other instanceof File && super.equals(other);
     }
 
     public Serializable currentState() {
