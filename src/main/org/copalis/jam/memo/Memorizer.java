@@ -27,15 +27,15 @@ import java.util.stream.Collectors;
  * changes to external resources.
  * <p>
  * The Memorizer creates instances of interfaces and instruments them with a method handler which
- * intercepts calls to {@code default} methods.
+ * intercepts method calls. Every method must have a {@code default} implementation.
  * <ul>
- * <li>If a cache entry exists for a method call, the result of that earlier call is returned.
- * <li>If there is no cache entry for a method call the method is executed,
+ * <li>If a current (not stale) cache entry exists for a method call, the result of that earlier call is returned.
+ * <li>If there is no current cache entry for a method call the method is executed,
  * and its result is stored in the memoizer's cache if it is eligible to be cached
  * </ul>
  * <p>
  * The state of the cache can also be saved and loaded,
- * excluding method calls non-{@link java.io.Serializable} parameters or return value.
+ * excluding method calls with non-{@link java.io.Serializable} parameters or return value.
  *
  * <h2>Cache eligibility</h2>
  * <ul>
@@ -54,8 +54,9 @@ import java.util.stream.Collectors;
  * <li>Its returned value is modified
  * <li>It made a method call which is stale
  * <li>One or more of its parameters are modified
- * <li>It has one or more non-{@link Mutable} parameters
- * AND a previous call within the scope of the method calling it returned a modified value
+ * <li>It has one or more parameters whose declared type is not {@link Mutable}
+ * AND a previous call within the scope of the method calling it returned a modified value.
+ * That scope includes whatever the calling method inherited in the same way from its own caller.
  * </ul>
  *
  * If a cache entry is stale, the method invocation will be executed as though it was not cached.
@@ -81,7 +82,7 @@ public class Memorizer {
     }
 
     /**
-     * Creates an instance with no related observer or cache file
+     * Creates an instance with an observer that does nothing
      */
     public Memorizer() {
         this(new Observer() { });
@@ -148,7 +149,7 @@ public class Memorizer {
     }
 
     /**
-     * Checks is a cached method result value is current
+     * Checks if a cached method result value is current
      * @param result the result to check
      * @return true if the result is non-null and fresh
      */
@@ -157,7 +158,7 @@ public class Memorizer {
     }
 
     /**
-     * Erases all method call results from the cache
+     * Erases all method call results and recorded resource states from the cache
      */
     public void forget() {
         results.clear();
@@ -180,15 +181,16 @@ public class Memorizer {
             throws Throwable {
         final Invocation signature = new Invocation(method, args);
         final Result cached = results.get(signature);
+        final Class<?> returnType = method.getReturnType();
 
         if (Objects.nonNull(cached) && cached.isCurrent(states)) {
             observer.startMethod(Observer.Status.CURRENT, method, signature.params(), cached);
             observer.endMethod(Observer.Status.CURRENT, method, signature.params(), cached.value());
             dependencies.peek().addAll(cached.dependencies());
+            addReturnDependency(returnType, cached.value());
             return cached.value();
         }
 
-        final Class<?> returnType = method.getReturnType();
         final Observer.Status status;
 
         if (Objects.nonNull(cached)) {
@@ -210,9 +212,11 @@ public class Memorizer {
             observer.startMethod(status, method, signature.params(), cached);
             final Object returnValue = observer.endMethod(status, method, signature.params(),
                     InvocationHandler.invokeDefault(proxy, method, args));
-            // record the state of mutable params that were not returned by a memoized method
+            // record mutable params as dependencies, so that callers are stale when they change,
+            // and record the state of params that were not returned by a memoized method
             for (Object param : signature.params()) {
                 if (param instanceof Mutable m) {
+                    dependencies.peek().add(m);
                     states.computeIfAbsent(m, Mutable::currentState);
                 }
             }
@@ -220,19 +224,24 @@ public class Memorizer {
                 final Result result = new Result(signature, returnValue, new LinkedHashSet<>(dependencies.peek()));
                 results.put(signature, result);
             }
-            if (Mutable.class.isAssignableFrom(returnType)) {
-                if (Objects.nonNull(returnValue)) {
-                    final Mutable m = (Mutable) returnValue;
-                    dependencies.peek().add(m);
-                    states.computeIfAbsent(m, Mutable::currentState);
-                } else {
-                    dependencies.peek().add(Mutable.CHANGED);
-                }
-            }
+            addReturnDependency(returnType, returnValue);
             return returnValue;
         } finally {
             Set<Mutable> used = dependencies.pop();
             dependencies.peek().addAll(used);
+        }
+    }
+
+    // a returned mutable is a dependency of the calling method, whether or not the call was cached
+    private void addReturnDependency(Class<?> returnType, Object returnValue) {
+        if (Mutable.class.isAssignableFrom(returnType)) {
+            if (Objects.nonNull(returnValue)) {
+                final Mutable m = (Mutable) returnValue;
+                dependencies.peek().add(m);
+                states.computeIfAbsent(m, Mutable::currentState);
+            } else {
+                dependencies.peek().add(Mutable.CHANGED);
+            }
         }
     }
 }

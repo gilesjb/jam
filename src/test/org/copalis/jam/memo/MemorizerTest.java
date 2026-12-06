@@ -200,4 +200,59 @@ public class MemorizerTest {
         assertEquals("param=2.0", memo.instantiate(Describer.class).describe(new State("param")));
         assertEquals(List.of("describe"), called);
     }
+
+    interface Wrapper extends Describer {
+        default String wrapped() {
+            return '[' + describe(new State("wrapped")) + ']'; // param not returned by a memoized method
+        }
+    }
+
+    @Test synchronized public void testStaleNestedCall() {
+        states.put("wrapped", "1.0");
+
+        List<String> called = new LinkedList<>();
+        Wrapper wrapper = new Memorizer(methodObserver(called)).instantiate(Wrapper.class);
+
+        assertEquals("[wrapped=1.0]", wrapper.wrapped());
+        assertEquals(List.of("wrapped", "describe"), called);
+
+        // modifying the nested call's param makes the outer call stale
+        states.put("wrapped", "2.0");
+        called.clear();
+        assertEquals("[wrapped=2.0]", wrapper.wrapped());
+        assertEquals(List.of("wrapped", "describe"), called);
+    }
+
+    interface Sources {
+        default State source() {
+            return new State("source");
+        }
+
+        default State other() {
+            return new State("other");
+        }
+
+        default String compile() {
+            other();
+            return "compiled-" + source().currentState();
+        }
+    }
+
+    @Test synchronized public void testCachedReturnValueDependency() {
+        states.put("source", "1.0");
+        states.put("other", "1.0");
+
+        List<String> called = new LinkedList<>();
+        Sources sources = new Memorizer(methodObserver(called)).instantiate(Sources.class);
+
+        sources.source(); // cached before compile() calls it
+        assertEquals("compiled-1.0", sources.compile());
+        assertEquals(List.of("source", "compile", "other"), called);
+
+        // compile() depends on source() even though that call was a cache hit
+        states.put("source", "2.0");
+        called.clear();
+        assertEquals("compiled-2.0", sources.compile());
+        assertEquals(List.of("compile", "source"), called);
+    }
 }
