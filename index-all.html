@@ -186,6 +186,8 @@ loadScripts(document, 'script');</script>
 <dd>
 <div class="block">Returns the value of the <a href="./org/copalis/jam/memo/Result.html#param-dependencies"><code>dependencies</code></a> record component.</div>
 </dd>
+<dt><a href="org/copalis/jam/memo/package-summary.html#dependency-tracking-heading" class="search-tag-link">Dependency tracking</a> - Search tag in package org.copalis.jam.memo</dt>
+<dd>Section</dd>
 <dt><a href="File.html#digest(java.lang.String)" class="member-name-link">digest(String)</a> - Method in class <a href="File.html" title="class in Unnamed Package">File</a></dt>
 <dd>
 <div class="block">Generates a digest of the file's contents</div>
@@ -294,7 +296,7 @@ loadScripts(document, 'script');</script>
 </dd>
 <dt><a href="org/copalis/jam/memo/Memorizer.html#forget()" class="member-name-link">forget()</a> - Method in class org.copalis.jam.memo.<a href="org/copalis/jam/memo/Memorizer.html" title="class in org.copalis.jam.memo">Memorizer</a></dt>
 <dd>
-<div class="block">Erases all method call results from the cache</div>
+<div class="block">Erases all method call results and recorded resource states from the cache</div>
 </dd>
 <dt><a href="org/copalis/jam/util/Paths.html#fromURI(java.net.URI)" class="member-name-link">fromURI(URI)</a> - Static method in class org.copalis.jam.util.<a href="org/copalis/jam/util/Paths.html" title="class in org.copalis.jam.util">Paths</a></dt>
 <dd>
@@ -321,6 +323,8 @@ loadScripts(document, 'script');</script>
 <dd>
 <div class="block">Returns a hash code value for this object.</div>
 </dd>
+<dt><a href="org/copalis/jam/memo/package-summary.html#how-changes-are-detected-heading" class="search-tag-link">How changes are detected</a> - Search tag in package org.copalis.jam.memo</dt>
+<dd>Section</dd>
 </dl>
 <h2 class="title" id="I:I">I</h2>
 <dl class="index">
@@ -348,7 +352,7 @@ loadScripts(document, 'script');</script>
 </dd>
 <dt><a href="org/copalis/jam/memo/Memorizer.html#isResultCurrent(org.copalis.jam.memo.Result)" class="member-name-link">isResultCurrent(Result)</a> - Method in class org.copalis.jam.memo.<a href="org/copalis/jam/memo/Memorizer.html" title="class in org.copalis.jam.memo">Memorizer</a></dt>
 <dd>
-<div class="block">Checks is a cached method result value is current</div>
+<div class="block">Checks if a cached method result value is current</div>
 </dd>
 <dt><a href="Fileset.html#iterator()" class="member-name-link">iterator()</a> - Method in class <a href="Fileset.html" title="class in Unnamed Package">Fileset</a></dt>
 <dd>&nbsp;</dd>
@@ -444,7 +448,7 @@ loadScripts(document, 'script');</script>
 </dd>
 <dt><a href="org/copalis/jam/memo/Memorizer.html#%3Cinit%3E()" class="member-name-link">Memorizer()</a> - Constructor for class org.copalis.jam.memo.<a href="org/copalis/jam/memo/Memorizer.html" title="class in org.copalis.jam.memo">Memorizer</a></dt>
 <dd>
-<div class="block">Creates an instance with no related observer or cache file</div>
+<div class="block">Creates an instance with an observer that does nothing</div>
 </dd>
 <dt><a href="org/copalis/jam/memo/Memorizer.html#%3Cinit%3E(org.copalis.jam.memo.Observer)" class="member-name-link">Memorizer(Observer)</a> - Constructor for class org.copalis.jam.memo.<a href="org/copalis/jam/memo/Memorizer.html" title="class in org.copalis.jam.memo">Memorizer</a></dt>
 <dd>
@@ -498,7 +502,7 @@ loadScripts(document, 'script');</script>
 </dd>
 <dt><a href="org/copalis/jam/memo/package-summary.html">org.copalis.jam.memo</a> - package org.copalis.jam.memo</dt>
 <dd>
-<div class="block">The core Jam classes used for memoization and build automation, including handling command-line parameters.</div>
+<div class="block">The core Jam classes used for memoization and build automation.</div>
 </dd>
 <dt><a href="org/copalis/jam/util/package-summary.html">org.copalis.jam.util</a> - package org.copalis.jam.util</dt>
 <dd>&nbsp;</dd>
@@ -606,6 +610,8 @@ loadScripts(document, 'script');</script>
 <div class="block">Writes the contents of the method call cache to an output stream,
  excluding method calls which are not serializable.</div>
 </dd>
+<dt><a href="org/copalis/jam/memo/package-summary.html#saving-and-loading-across-runs-heading" class="search-tag-link">Saving and loading across runs</a> - Search tag in package org.copalis.jam.memo</dt>
+<dd>Section</dd>
 <dt><a href="org/copalis/jam/util/IvyResolver.html#settingsFile()" class="member-name-link">settingsFile()</a> - Method in record class org.copalis.jam.util.<a href="org/copalis/jam/util/IvyResolver.html" title="class in org.copalis.jam.util">IvyResolver</a></dt>
 <dd>
 <div class="block">Returns the value of the <a href="./org/copalis/jam/util/IvyResolver.html#param-settingsFile"><code>settingsFile</code></a> record component.</div>
@@ -635,6 +641,8 @@ loadScripts(document, 'script');</script>
 <div class="block">Gets the root directory for the project's source code.</div>
 </dd>
 <dt><a href="org/copalis/jam/memo/Memorizer.html#staleness-checking-heading" class="search-tag-link">Staleness checking</a> - Search tag in class org.copalis.jam.memo.Memorizer</dt>
+<dd>Section</dd>
+<dt><a href="org/copalis/jam/memo/package-summary.html#staleness-checking-heading" class="search-tag-link">Staleness checking</a> - Search tag in package org.copalis.jam.memo</dt>
 <dd>Section</dd>
 <dt><a href="org/copalis/jam/memo/Observer.html#startMethod(org.copalis.jam.memo.Observer.Status,java.lang.reflect.Method,java.util.List,org.copalis.jam.memo.Result)" class="member-name-link">startMethod(Observer.Status, Method, List&lt;Object&gt;, Result)</a> - Method in interface org.copalis.jam.memo.<a href="org/copalis/jam/memo/Observer.html" title="interface in org.copalis.jam.memo">Observer</a></dt>
 <dd>
@@ -703,6 +711,8 @@ the order they are declared.</div>
 </dl>
 <h2 class="title" id="I:W">W</h2>
 <dl class="index">
+<dt><a href="org/copalis/jam/memo/package-summary.html#what-gets-cached-heading" class="search-tag-link">What gets cached</a> - Search tag in package org.copalis.jam.memo</dt>
+<dd>Section</dd>
 <dt><a href="FileProject.html#write(java.lang.String,java.lang.String)" class="member-name-link">write(String, String)</a> - Method in interface <a href="FileProject.html" title="interface in Unnamed Package">FileProject</a></dt>
 <dd>
 <div class="block">Creates a file and writes content to it</div>
