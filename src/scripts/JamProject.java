@@ -64,7 +64,7 @@ public interface JamProject extends JavaProject {
     }
 
     default File jarfile() {
-        return jar("jam-" + version() + ".jar", mainClasses(), mainSources());
+        return jar("jam.jar", mainClasses(), mainSources());
     }
 
     default File build() {
@@ -95,6 +95,7 @@ public interface JamProject extends JavaProject {
         return new ProcessBuilder().inheritIO().directory(new File(buildPath(path)));
     }
 
+    // This requires entering the PGP passphrase
     default Fileset releaseArtifacts() {
         buildPath(releasePath());
         sign(jar(releaseArtifact(".jar"), mainClasses(), mainSources()));
