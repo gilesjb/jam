@@ -84,11 +84,20 @@ public interface FileProject extends Project {
 
     /**
      * Gets a file with a specific path.
-     * @param name a file path within {@link #sourcePath()}
+     * @param name a file path relative to {@link #sourcePath()}
      * @return a File object referencing the specified path
      */
     default File sourceFile(String name) {
         return new File(Path.of(sourcePath(), name));
+    }
+
+    /**
+     * Gets a source file's path relative to {@link #sourcePath()}
+     * @param file a reference to a source file
+     * @return a value which would return the same file reference if passed to {@link #sourceFile(String)}
+     */
+    default String fileSource(File file) {
+        return Path.of(sourcePath()).relativize(Path.of(file.getPath())).toString();
     }
 
     /**
