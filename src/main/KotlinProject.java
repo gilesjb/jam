@@ -104,4 +104,4 @@ public interface KotlinProject extends JavaProject {
         java(Args.of("-jar", resolve("org.jetbrains.dokka:dokka-cli:1.9.20").toString(), "-outputDir", dest).and(args).array());
         return Fileset.find(dest + "/**");
     }
- }
+}
