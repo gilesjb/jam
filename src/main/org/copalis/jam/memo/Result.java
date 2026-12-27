@@ -1,8 +1,6 @@
 package org.copalis.jam.memo;
 
 import java.io.Serializable;
-import java.util.Arrays;
-import java.util.LinkedList;
 import java.util.Map;
 import java.util.Set;
 
@@ -12,10 +10,14 @@ import java.util.Set;
  * @param value the method call result
  * @param dependencies the dependencies of the method call
  */
-public record Result(Invocation signature, Object value, Set<Mutable> dependencies) implements Mutable {
+public record Result(Invocation signature, Object value, Set<Mutable> dependencies) implements Serializable {
 
+    /**
+     * Determines if this object can be serialized
+     * @return true if all the contents of this object are serializable
+     */
     boolean serializable() {
-        return Memorizer.objSerializable(value) && signature.serializable();
+        return Invocation.objSerializable(value) && signature.serializable();
     }
 
     /**
@@ -25,8 +27,7 @@ public record Result(Invocation signature, Object value, Set<Mutable> dependenci
      */
     public boolean isCurrent(Map<Mutable, Serializable> states) {
         // have any parameter states changed?
-        if (signature.params().stream()
-                .anyMatch(o -> o instanceof Mutable m1 && m1.modifiedSince(states.get(m1))))
+        if (!signature.isCurrent(states))
             return false;
 
         // have any transitive dependencies changed?
@@ -39,9 +40,5 @@ public record Result(Invocation signature, Object value, Set<Mutable> dependenci
         if (!(value instanceof Mutable m)) return true;
         if (m.modifiedSince(states.get(value))) return false;
         return true;
-    }
-
-    public Serializable currentState() {
-        return new LinkedList<>(Arrays.asList(signature.currentState(), Mutable.currently(value), Mutable.snapshots(dependencies.stream())));
     }
 }

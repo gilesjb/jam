@@ -7,15 +7,15 @@ import java.util.Arrays;
 import java.util.Collections;
 import java.util.LinkedList;
 import java.util.List;
+import java.util.Map;
 import java.util.Objects;
-import java.util.stream.Collectors;
 
 /**
  * The signature of a method call
  * @param name the name of an invoked method
  * @param params the parameters passed in the method call
  */
-public record Invocation(String name, List<Object> params) implements Mutable {
+public record Invocation(String name, List<Object> params) implements Serializable {
     /**
      * Creates an instance
      * @param method the invoked method
@@ -39,10 +39,14 @@ public record Invocation(String name, List<Object> params) implements Mutable {
     }
 
     boolean serializable() {
-        return params.stream().allMatch(Memorizer::objSerializable);
+        return params.stream().allMatch(Invocation::objSerializable);
     }
 
-    public Serializable currentState() {
-        return params.stream().map(Mutable::currently).collect(Collectors.toCollection(LinkedList::new));
+    boolean isCurrent(Map<Mutable, Serializable> states) {
+        return params.stream().noneMatch(o -> o instanceof Mutable m1 && m1.modifiedSince(states.get(m1)));
+    }
+
+    static boolean objSerializable(Object obj) {
+        return Objects.isNull(obj) || obj instanceof Serializable;
     }
 }

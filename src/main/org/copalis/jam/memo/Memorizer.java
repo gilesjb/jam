@@ -88,10 +88,6 @@ public class Memorizer {
         this(new Observer() { });
     }
 
-    static boolean objSerializable(Object obj) {
-        return Objects.isNull(obj) || obj instanceof Serializable;
-    }
-
     /**
      * Loads the cache
      * @param in an input stream the serialized cache contents will be read from
