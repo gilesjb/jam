@@ -186,16 +186,19 @@ public class BuildController<T> {
                 System.exit(1);
             }
         }
-        build(buildFn, args, idx > 0 ? cmd[idx] : "");
+        boolean found = Files.isRegularFile(script);
+        build(buildFn, args, found ? cmd[idx] : "<script>",
+                found && cacheFile.lastModified() < script.toFile().lastModified());
     }
 
     /**
      * Executes a build in the current process
      * @param buildFn a consumer that invokes the default build target
      * @param args the build's command line arguments
-     * @param script the build script's path, or an empty string if unknown
+     * @param scriptName the name of the build script to show in usage information
+     * @param scriptModified true if the build script is newer than the cache file, so the cache is discarded
      */
-    private void build(Consumer<T> buildFn, String[] args, String script) {
+    private void build(Consumer<T> buildFn, String[] args, String scriptName, boolean scriptModified) {
         long start = System.currentTimeMillis();
         boolean exit = false;
 
@@ -203,21 +206,21 @@ public class BuildController<T> {
             for (int opt = 0; opt < args.length && args[opt].startsWith("-"); opt++) {
                 switch (args[opt]) {
                 case "--cache":
-                    load(script);
+                    load(scriptModified);
                     printCacheContents();
                     break;
                 case "--targets":
-                    load(script);
+                    load(scriptModified);
                     printBuildTargets(buildFn);
                     break;
                 case "--dependencies":
-                    load(script);
+                    load(scriptModified);
                     printDependencies();
                     break;
                 default:
                     color(RED_BRIGHT).print("Illegal option: ").color(RESET).print(args[opt]).line();
                 case "--help":
-                    String path = "   " + (new File(script).exists() ? script : "<script>");
+                    String path = "   " + scriptName;
                     print("Usage:").line();
                     print(path).print("                    Build the default target").line();
                     print(path).print(" ").color(ITALIC).print("<target-name>...").color(RESET).print("   Build specified target(s)").line();
@@ -232,10 +235,10 @@ public class BuildController<T> {
             if (!exit) {
                 try {
                     if (args.length == 0) {
-                        buildFn.accept(load(script));
+                        buildFn.accept(load(scriptModified));
                     } else {
                         for (String arg : args) {
-                            type.getMethod(arg).invoke(load(script));
+                            type.getMethod(arg).invoke(load(scriptModified));
                         }
                     }
                     if (Objects.nonNull(lastResult)) {
@@ -264,12 +267,11 @@ public class BuildController<T> {
         }
     }
 
-    private T load(String script) throws ClassNotFoundException, IOException {
+    private T load(boolean scriptModified) throws ClassNotFoundException, IOException {
         if (Objects.isNull(object)) {
             object = memo.instantiate(type);
-            File scriptFile = new File(script);
 
-            if (cacheFile.exists() && cacheFile.lastModified() < scriptFile.lastModified()) {
+            if (cacheFile.exists() && scriptModified) {
                 print("Build script has been modified; Using new method cache.").line();
             } else if (cacheFile.exists()) {
                 try (InputStream in = new FileInputStream(cacheFile)) {
