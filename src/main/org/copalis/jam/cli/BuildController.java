@@ -12,6 +12,8 @@ import java.lang.reflect.InvocationTargetException;
 import java.lang.reflect.Method;
 import java.lang.reflect.Proxy;
 import java.lang.reflect.UndeclaredThrowableException;
+import java.nio.file.Files;
+import java.nio.file.Path;
 import java.util.Comparator;
 import java.util.HashSet;
 import java.util.IdentityHashMap;
@@ -160,14 +162,41 @@ public class BuildController<T> {
      * <dt><i>target-name</i>...<dd>Executes the target methods with the specified names
      * </dl>
      * If no arguments are specified, {@code buildFn} is invoked.
+     * <p>
+     * If the working directory is not the build script's directory,
+     * the build is run in a new process in the script's directory.
      *
      * @param buildFn a consumer that invokes the default build target
      * @param args the build's command line arguments.
      */
     public void executeBuild(Consumer<T> buildFn, String[] args) {
+        ProcessHandle.Info info = ProcessHandle.current().info();
+        String[] cmd = Stream.concat(Stream.of(info.command().orElse("")), info.arguments().stream().flatMap(Stream::of))
+                .toArray(String[]::new);
+        int idx = cmd.length - args.length - 1;
+        Path script = Path.of(idx > 0 ? cmd[idx] : "").toAbsolutePath().normalize();
+
+        if (Files.isRegularFile(script) && !script.getParent().equals(Path.of("").toAbsolutePath())) {
+            cmd[idx] = script.getFileName().toString();
+            color(ITALIC).print("Running in directory ").print(script.getParent()).color(RESET).line();
+            try {
+                System.exit(new ProcessBuilder(cmd).directory(script.getParent().toFile()).inheritIO().start().waitFor());
+            } catch (IOException | InterruptedException e) {
+                printStackTrace(e);
+                System.exit(1);
+            }
+        }
+        build(buildFn, args, idx > 0 ? cmd[idx] : "");
+    }
+
+    /**
+     * Executes a build in the current process
+     * @param buildFn a consumer that invokes the default build target
+     * @param args the build's command line arguments
+     * @param script the build script's path, or an empty string if unknown
+     */
+    private void build(Consumer<T> buildFn, String[] args, String script) {
         long start = System.currentTimeMillis();
-        String script = ProcessHandle.current().info().arguments()
-                .map(a -> a[a.length - args.length - 1]).orElse("");
         boolean exit = false;
 
         try {
