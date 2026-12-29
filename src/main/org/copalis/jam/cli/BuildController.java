@@ -180,15 +180,15 @@ public class BuildController<T> {
             cmd[idx] = script.getFileName().toString();
             color(ITALIC).print("Running in directory ").print(script.getParent()).color(RESET).line();
             try {
-                System.exit(new ProcessBuilder(cmd).directory(script.getParent().toFile()).inheritIO().start().waitFor());
+                new ProcessBuilder(cmd).directory(script.getParent().toFile()).inheritIO().start().waitFor();
             } catch (IOException | InterruptedException e) {
                 printStackTrace(e);
-                System.exit(1);
             }
+        } else {
+            boolean found = Files.isRegularFile(script);
+            build(buildFn, args, found ? cmd[idx] : "<script>",
+                    found && cacheFile.lastModified() < script.toFile().lastModified());
         }
-        boolean found = Files.isRegularFile(script);
-        build(buildFn, args, found ? cmd[idx] : "<script>",
-                found && cacheFile.lastModified() < script.toFile().lastModified());
     }
 
     /**
