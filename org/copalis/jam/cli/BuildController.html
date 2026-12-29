@@ -231,7 +231,10 @@ loadScripts(document, 'script');</script>
  <dt><code>--dependencies</code><dd>Prints the cache status and dependencies of entries in the memoizer cache
  <dt><i>target-name</i>...<dd>Executes the target methods with the specified names
  </dl>
- If no arguments are specified, <code>buildFn</code> is invoked.</div>
+ If no arguments are specified, <code>buildFn</code> is invoked.
+ <p>
+ If the working directory is not the build script's directory,
+ the build is run in a new process in the script's directory.</div>
 <dl class="notes">
 <dt>Parameters:</dt>
 <dd><code>buildFn</code> - a consumer that invokes the default build target</dd>
