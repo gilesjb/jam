@@ -2,6 +2,37 @@
 
 //@file:DependsOn("org.copalis:jam:0.9.5")
 
+/*
+ * A two-stage LLM pipeline that turns a folder of technical notes into a short digest.
+ *
+ *   1. Each Markdown file in src/docs/ is summarized by a local LLM, and each summary
+ *      is written to build/summaries/.
+ *   2. The summaries are combined, and the LLM condenses them into build/digest.md.
+ *
+ * The prompts for both stages are plain text files in src/prompts/. The placeholders
+ * {{document}} and {{summaries}} are replaced with the text being processed.
+ *
+ * Requirements: Kotlin, and Ollama (https://ollama.com) with the model named in model().
+ * Run it with:  ./llm-pipeline.main.kts
+ *
+ * What makes this different from an ordinary script is the Jam library it runs on.
+ * Jam remembers the result of every function call below, saves those results between
+ * runs, and also notes which files each call read. On the next run, a call is repeated
+ * only if one of those files has changed; otherwise its saved result is reused. So:
+ *
+ *   - Running the script twice in a row makes no LLM calls the second time.
+ *   - Editing one note re-runs only that note's summary, and then the digest.
+ *   - Editing prompts/digest.txt re-runs only the final digest call.
+ *   - Editing prompts/summarize.txt re-runs every summary, and then the digest.
+ *   - Editing this script discards all saved results, and everything runs again.
+ *
+ * Jam decides whether a file has changed from its modification time, so saving a
+ * file without changing its text still counts as a change.
+ *
+ * The output shows each call as it happens: [compute] for a first run, [refresh] for
+ * a re-run because an input changed, and [current] for a saved result that was reused.
+ */
+
 interface LlmPipeline : FileProject {
 
     fun model() = "gemma4:12b-mlx"
