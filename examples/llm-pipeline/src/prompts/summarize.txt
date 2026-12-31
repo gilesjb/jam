@@ -1,0 +1,3 @@
+Summarize this technical note in 2 sentences:
+
+{{document}}

@@ -6,10 +6,10 @@ interface LlmPipeline : FileProject {
 
     fun model() = "gemma4:12b-mlx"
 
-    fun documents() = sourceFiles("*.md")
+    fun documents() = sourceFiles("docs/*.md")
 
     fun summarizeDoc(doc: File): File {
-        val summary = runOllama("Summarize this technical note in 2 sentences:\n${doc.readText()}")
+        val summary = runOllama(read("prompts/summarize.txt").replace("{{document}}", doc.readText()))
         return write("summaries/${doc.nameWithoutExtension}.summary.md", "## ${doc.name}\n\n$summary\n")
     }
 
@@ -20,8 +20,7 @@ interface LlmPipeline : FileProject {
     // The main build target
     fun digest(): File {
         val allSummaries = summaries().joinToString("\n---\n") { it.readText() }
-        val synthesis = runOllama(
-                "Synthesize these individual document summaries into 3 crisp bullet takeaways:\n$allSummaries")
+        val synthesis = runOllama(read("prompts/digest.txt").replace("{{summaries}}", allSummaries))
         return write("digest.md", "# Executive Digest\n\n$synthesis\n")
     }
 

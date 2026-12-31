@@ -1,0 +1,3 @@
+Synthesize these individual document summaries into 3 crisp bullet takeaways:
+
+{{summaries}}
